@@ -19641,8 +19641,10 @@ static void ImGui::DockNodeUpdateTabBar(ImGuiDockNode* node, ImGuiWindow* host_w
                 focus_tab_id = tab_bar->SelectedTabId;
 
             // Forward moving request to selected window
+            // Pass undock=true so dragging empty title bar space undocks the entire node
+            // (Chrome-style: tab drag = single tab, bar drag = whole window)
             if (ImGuiTabItem* tab = TabBarFindTabByID(tab_bar, tab_bar->SelectedTabId))
-                StartMouseMovingWindowOrNode(tab->Window ? tab->Window : node->HostWindow, node, false); // Undock from tab bar empty space
+                StartMouseMovingWindowOrNode(tab->Window ? tab->Window : node->HostWindow, node, true);
         }
     }
 

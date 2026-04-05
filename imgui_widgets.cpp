@@ -10613,6 +10613,12 @@ bool    ImGui::TabItemEx(ImGuiTabBar* tab_bar, const char* label, bool* p_open, 
     ImVec2 pos = window->DC.CursorPos;
     ImRect bb(pos, pos + size);
 
+    // Single-tab dock node: extend hit rect to full bar width so the entire
+    // title bar is draggable (there's no distinction between tab drag and
+    // window drag when there's only one tab).
+    if (docked_window != NULL && tab_bar->Tabs.Size == 1)
+        bb.Max.x = tab_bar->BarRect.Max.x;
+
     // We don't have CPU clipping primitives to clip the CloseButton (until it becomes a texture), so need to add an extra draw call (temporary in the case of vertical animation)
     const bool want_clip_rect = is_central_section && (bb.Min.x < tab_bar->ScrollingRectMinX || bb.Max.x > tab_bar->ScrollingRectMaxX);
     if (want_clip_rect)
