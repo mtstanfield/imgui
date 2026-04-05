@@ -10613,6 +10613,13 @@ bool    ImGui::TabItemEx(ImGuiTabBar* tab_bar, const char* label, bool* p_open, 
     ImVec2 pos = window->DC.CursorPos;
     ImRect bb(pos, pos + size);
 
+    // When a dock node has a single tab, extend the tab's hit rect to fill the entire
+    // tab bar width. This makes the full title bar draggable, not just the tab label.
+    if (docked_window != NULL && tab_bar->Tabs.Size == 1)
+    {
+        bb.Max.x = tab_bar->BarRect.Max.x;
+    }
+
     // We don't have CPU clipping primitives to clip the CloseButton (until it becomes a texture), so need to add an extra draw call (temporary in the case of vertical animation)
     const bool want_clip_rect = is_central_section && (bb.Min.x < tab_bar->ScrollingRectMinX || bb.Max.x > tab_bar->ScrollingRectMaxX);
     if (want_clip_rect)
@@ -10639,6 +10646,7 @@ bool    ImGui::TabItemEx(ImGuiTabBar* tab_bar, const char* label, bool* p_open, 
         hovered = held = pressed = false;
     else
         pressed = ButtonBehavior(bb, id, &hovered, &held, button_flags);
+
     if (pressed && !is_tab_button)
         TabBarQueueFocus(tab_bar, tab);
 
@@ -10650,6 +10658,7 @@ bool    ImGui::TabItemEx(ImGuiTabBar* tab_bar, const char* label, bool* p_open, 
     // Drag and drop a single floating window node moves it
     ImGuiDockNode* node = docked_window ? docked_window->DockNode : NULL;
     const bool single_floating_window_node = node && node->IsFloatingNode() && (node->Windows.Size == 1);
+
     if (held && single_floating_window_node && IsMouseDragging(0, 0.0f))
     {
         // Move
