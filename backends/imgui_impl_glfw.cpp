@@ -611,7 +611,13 @@ void ImGui_ImplGlfw_CursorEnterCallback(GLFWwindow* window, int entered)
     {
         bd->LastValidMousePos = io.MousePos;
         bd->MouseWindow = nullptr;
+#ifndef __EMSCRIPTEN__
+        // On native desktop, -FLT_MAX signals "cursor left the window."
+        // In Emscripten, the canvas is full-viewport and document-level mouse
+        // events keep delivering valid positions. Spurious cursorleave events
+        // fire during dock operations and break all mouse interaction.
         io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+#endif
     }
 }
 
